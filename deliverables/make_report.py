@@ -160,7 +160,7 @@ TABLE("",["S. No.","Name","App ID"],[["1",NAME,APPID]],[0.8,3.2,2.0])
 p=P("Under the guidance of",align=WD_ALIGN_PARAGRAPH.CENTER,bold=True,size=13,after=2)
 for r in p.runs: r.font.color.rgb=NAVY
 P(GUIDE,align=WD_ALIGN_PARAGRAPH.CENTER,size=14,after=18)
-p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; add_run(p,"[Insert University Logo here]",hl=True,size=12)
+p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(0); p.paragraph_format.line_spacing=1.0; p.add_run().add_break(); p.add_run().add_break(); p.add_run().add_break(); p.add_run().add_break(); p.add_run().add_break()  # blank space for the university logo
 P(SCHOOL,align=WD_ALIGN_PARAGRAPH.CENTER,size=14,after=2)
 P(f"{UNI}, {CITY}",align=WD_ALIGN_PARAGRAPH.CENTER,size=14,after=2)
 P(SEM,align=WD_ALIGN_PARAGRAPH.CENTER,size=14,after=2)
