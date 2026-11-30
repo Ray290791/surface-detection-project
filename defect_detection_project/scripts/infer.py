@@ -141,6 +141,7 @@ def filter_detections(
     min_chip_size: int = 30,
     chip_conf_thresh: float = 0.45,
     default_conf_thresh: float = 0.25,
+    crack_conf_thresh: float = None,
 ) -> Tuple[List[List[float]], List[float], List[int]]:
     """
     Filters raw detections to eliminate false positives:
@@ -161,6 +162,9 @@ def filter_detections(
             if score < chip_conf_thresh:
                 continue
             if max(w, h) < min_chip_size or min(w, h) < 8:
+                continue
+        elif cls_name == "crack" and crack_conf_thresh is not None:
+            if score < crack_conf_thresh:
                 continue
         else:
             if score < default_conf_thresh:
@@ -237,6 +241,32 @@ def annotate_image(
     return out
 
 
+def live_frame(model, frame, args, names, conf, imgsz):
+    """Fast single-pass detection on one camera frame (full-frame, resized)."""
+    res = model.predict(frame, conf=0.15, imgsz=imgsz, verbose=False)[0]
+    raw_boxes = [b.xyxy[0].tolist() for b in res.boxes]
+    raw_scores = [float(b.conf[0]) for b in res.boxes]
+    raw_clss = [int(b.cls[0]) for b in res.boxes]
+    return filter_detections(
+        raw_boxes, raw_scores, raw_clss, names,
+        min_chip_size=args.min_chip_size, chip_conf_thresh=args.chip_conf,
+        default_conf_thresh=conf, crack_conf_thresh=args.crack_conf,
+    )
+
+
+def accurate_pass(model, frame, args, names, conf):
+    """High-accuracy tiled pass (same pipeline as the benchmark) on one captured frame."""
+    raw_boxes, raw_scores, raw_clss = predict_tiled(
+        model, frame, conf=0.15, tile_size=args.tile_size, overlap=args.overlap
+    )
+    boxes, scores, clss = filter_detections(
+        raw_boxes, raw_scores, raw_clss, names,
+        min_chip_size=args.min_chip_size, chip_conf_thresh=args.chip_conf,
+        default_conf_thresh=conf, crack_conf_thresh=args.crack_conf,
+    )
+    return annotate_image(frame, boxes, scores, clss, names), boxes, scores, clss
+
+
 def main():
     parser = argparse.ArgumentParser(description="Surface Defect Detection Inference")
     parser.add_argument("--weights", type=str, required=True, help="Path to trained .pt file")
@@ -284,11 +314,26 @@ def main():
     )
     parser.add_argument("--tile-size", type=int, default=1024, help="Tile size in pixels (default: 1024)")
     parser.add_argument("--overlap", type=int, default=200, help="Tile overlap in pixels (default: 200)")
+    parser.add_argument("--crack-conf", type=float, default=0.50,
+                        help="Confidence threshold for cracks (default: 0.50, as in the calibrated benchmark)")
+    parser.add_argument("--live-imgsz", type=int, default=640,
+                        help="Resolution for the live preview pass (default 640; lower = faster on CPU)")
+    parser.add_argument("--skip", type=int, default=2,
+                        help="Live mode: run detection on every Nth frame and reuse the boxes in between (default 2)")
+    parser.add_argument("--cam-width", type=int, default=1280, help="Requested camera width (default 1280)")
+    parser.add_argument("--cam-height", type=int, default=720, help="Requested camera height (default 720)")
+    parser.add_argument("--device", type=str, default=None, help="Force device, e.g. 'cpu' or '0' (default: auto)")
     parser.add_argument("--save", action="store_true", help="Save annotated output images to runs/detect/predict")
     args = parser.parse_args()
 
     model = YOLO(args.weights)
     names = model.names
+    if args.device:
+        model.to(args.device)
+    try:
+        print(f"[INFO] Running on: {next(model.model.parameters()).device}")
+    except Exception:
+        pass
 
     out_dir = ROOT / "runs" / "detect" / "predict"
     if args.save:
@@ -315,6 +360,8 @@ def main():
             print("Tip: If using a webcam or phone, verify that no other app (like Windows Camera or Zoom) is using it.")
             return
 
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.cam_width)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.cam_height)
         window_name = "Surface Defect Detection (Live Inspection)"
         cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(window_name, 1280, 720)
@@ -322,12 +369,18 @@ def main():
         current_conf = args.conf
         prev_time = time.time()
         fps = 0.0
+        frame_no = 0
+        boxes, scores, clss = [], [], []
 
         print("\n" + "=" * 75)
         print(f" [LIVE CAMERA ACTIVE] Connected to source: {args.source}")
+        print(" The live view is a FAST PREVIEW (single resized pass).")
+        print(" For the accurate result, hold the tile steady and press SPACE:")
+        print(" it runs the high-accuracy tiled pipeline on that frame.")
         print(" Interactive Controls:")
+        print("   [SPACE]      : Capture frame + high-accuracy tiled analysis")
         print("   [q] or [ESC] : Exit live inspection window")
-        print("   [s]          : Save current frame with bounding boxes to disk")
+        print("   [s]          : Save current live frame with bounding boxes to disk")
         print("   [+] or []]   : Increase sensitivity (lower threshold)")
         print("   [-] or [[]   : Decrease sensitivity (raise threshold)")
         print("=" * 75 + "\n")
@@ -341,21 +394,9 @@ def main():
                 print("[WARNING] Frame dropped or camera disconnected.")
                 break
 
-            # Real-time inference
-            res = model.predict(frame, conf=0.15, imgsz=args.imgsz, verbose=False)[0]
-            raw_boxes = [b.xyxy[0].tolist() for b in res.boxes]
-            raw_scores = [float(b.conf[0]) for b in res.boxes]
-            raw_clss = [int(b.cls[0]) for b in res.boxes]
-
-            boxes, scores, clss = filter_detections(
-                raw_boxes,
-                raw_scores,
-                raw_clss,
-                names,
-                min_chip_size=args.min_chip_size,
-                chip_conf_thresh=args.chip_conf,
-                default_conf_thresh=current_conf,
-            )
+            frame_no += 1
+            if frame_no % max(1, args.skip) == 0:
+                boxes, scores, clss = live_frame(model, frame, args, names, current_conf, args.live_imgsz)
 
             annotated = annotate_image(frame, boxes, scores, clss, names)
 
@@ -365,7 +406,7 @@ def main():
             prev_time = curr_time
 
             # Bottom status HUD
-            hud_text = f"FPS: {fps:.1f} | Conf: {current_conf:.2f} | Size: {frame.shape[1]}x{frame.shape[0]} | [s] Save  [+/-] Conf  [q] Quit"
+            hud_text = f"FAST PREVIEW | FPS: {fps:.1f} | Conf: {current_conf:.2f} | [SPACE] Accurate scan  [s] Save  [+/-] Conf  [q] Quit"
             fh, fw = annotated.shape[:2]
             cv2.rectangle(annotated, (0, fh - 35), (fw, fh), (20, 20, 20), -1)
             cv2.putText(
@@ -384,6 +425,17 @@ def main():
 
             if key in (ord("q"), ord("Q"), 27):  # 27 is ESC
                 break
+            elif key == 32:  # SPACE: accurate tiled pass on the captured frame
+                print("[SCAN] Running high-accuracy tiled analysis on captured frame...")
+                t0 = time.time()
+                result_img, rb, rs, rc = accurate_pass(model, frame.copy(), args, names, current_conf)
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                out_path = snapshots_dir / f"accurate_scan_{timestamp}.jpg"
+                cv2.imwrite(str(out_path), result_img)
+                print(f"[SCAN DONE] {len(rb)} defect(s) in {time.time() - t0:.1f}s -> {out_path}")
+                cv2.namedWindow("Accurate Scan Result", cv2.WINDOW_NORMAL)
+                cv2.resizeWindow("Accurate Scan Result", 1280, 720)
+                cv2.imshow("Accurate Scan Result", result_img)
             elif key in (ord("s"), ord("S")):
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 snap_path = snapshots_dir / f"live_snapshot_{timestamp}.jpg"
@@ -440,6 +492,7 @@ def main():
             min_chip_size=args.min_chip_size,
             chip_conf_thresh=args.chip_conf,
             default_conf_thresh=args.conf,
+            crack_conf_thresh=args.crack_conf,
         )
 
         print(f"\nFile: {img_path.name} ({w}x{h} px)")

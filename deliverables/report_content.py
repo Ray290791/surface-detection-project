@@ -50,7 +50,7 @@ H2("3.1 Functional Requirements")
 P("FR1. The system shall accept a phone photograph of a tile in JPEG format, of any size.")
 P("FR2. The system shall detect scratches, chips and cracks and output a bounding box, class and confidence score for each.")
 P("FR3. The system shall process photographs larger than the training resolution by tiling them and merging duplicate detections at tile seams.")
-P("FR4. The system shall apply per-class confidence thresholds and a geometric filter for chips to reduce false alarms.")
+P("FR4. The system shall apply per-class confidence thresholds to reduce false alarms, and shall offer an optional geometric size filter for chips.")
 P("FR5. The system shall save an annotated image showing every detected defect.")
 P("FR6. The system shall provide an evaluation script that compares detections with hand-labelled ground truth and reports precision, recall and F1-score for each class.")
 H2("3.2 Non-Functional Requirements")
@@ -96,7 +96,7 @@ TABLE("Table 3.4 Project risks and mitigations",["Risk","Likelihood","Impact","M
 # ===================== CHAPTER 4 =====================
 CH(4,"System Design and Methodology")
 H2("4.1 System Architecture")
-P("Fig. 4.1 shows the overall architecture. A phone photograph is divided into overlapping 1024 × 1024 tiles. Each tile is passed to the trained YOLOv8m detector. The raw detections are filtered by class-specific confidence thresholds and a chip geometry rule, mapped back to full-image coordinates, merged using per-class containment NMS, and drawn on the image. Training is a separate, offline stage that uses synthetic images generated from real defect crops and clean tile backgrounds.")
+P("Fig. 4.1 shows the overall architecture. A phone photograph is divided into overlapping 1024 × 1024 tiles. Each tile is passed to the trained YOLOv8m detector. The raw detections are filtered by class-specific confidence thresholds, mapped back to full-image coordinates, merged using per-class containment NMS, and drawn on the image. Training is a separate, offline stage that uses synthetic images generated from real defect crops and clean tile backgrounds.")
 FIGURE("fig4_1_architecture.png","Fig. 4.1 System architecture of the tile defect detection pipeline",6.0)
 H2("4.2 System Workflow")
 P("Fig. 4.2 gives the flowchart of the inference procedure. The same steps are executed for a single photograph or for a whole folder of photographs.")
@@ -131,8 +131,8 @@ CODE(["Algorithm 1: per-class containment merge",
 "            if area(b_i ∩ b_j) / area(b_i) >= 0.65:",
 "                drop b_i; break",
 "return accepted boxes of all classes"])
-H3("4.4.4 Per-class thresholds and geometric filters")
-P("Different defect types have different false-alarm behaviour, so one global confidence threshold is sub-optimal. The following thresholds were calibrated on the benchmark: scratch ≥ 0.35 (subtle marks need a lower threshold), chip ≥ 0.60 (chips are easily confused with shadows and table edges) and crack ≥ 0.50. Chips are additionally required to be physically plausible: the longer side must be at least 30 pixels and the shorter side at least 8 pixels.")
+H3("4.4.4 Per-class confidence thresholds")
+P("Different defect types have different false-alarm behaviour, so one global confidence threshold is sub-optimal. The following thresholds were calibrated on the benchmark: scratch ≥ 0.35 (subtle marks need a lower threshold), chip ≥ 0.60 (chips are easily confused with shadows and table edges) and crack ≥ 0.50. The inference script also offers an optional chip-size filter (longer side at least 20 pixels and shorter side at least 8 pixels by default) that is used in the demonstration launchers; the benchmark results reported in Chapter 6 were obtained with the per-class thresholds only and no size filter.")
 H3("4.4.5 Evaluation protocol")
 P("To avoid over-estimating performance, the evaluation protocol keeps the real benchmark completely separate from the training pipeline. The 16 benchmark photographs are full-resolution, unaugmented photographs with hand-drawn ground-truth boxes. They are not sliced into the training set, are not used to generate synthetic crops, and are not used for early stopping, which relies on the synthetic validation set. The same tiled inference engine used in deployment is run on them, so the reported numbers reflect the complete system rather than the bare detector. Precision, recall and F1 are computed per class and overall, as defined in Section 6.2.")
 H2("4.5 Simulation and Modelling")
@@ -172,7 +172,7 @@ TABLE("Table 5.1 Challenges faced and solutions",["Challenge","Solution"],[
 ["Synthetic chips floated in the tile interior and looked fake","Chips restricted to corners (65%) and edges (35%) and notched into the tile outline"],
 ["Colour mismatch between pasted defects and tile glaze","Reinhard LAB colour transfer and feathered blending"],
 ["Rectangular halos of wall or table around crops","Automatic background removal; transparent RGBA crops"],
-["False alarms on glaze specks, dust, glare and pinholes","Unlabelled distractors, pure background negatives, chip size filter and higher chip threshold"],
+["False alarms on glaze specks, dust, glare and pinholes","Unlabelled distractors, pure background negatives and a higher chip threshold (plus an optional chip-size filter in demo mode)"],
 ["Hairline scratches lost when 4K photographs are down-sampled","Tiled inference at 1024 × 1024 with overlap"],
 ["The same defect detected twice at tile seams","Per-class containment NMS"],
 ["“Stain” class caused many false alarms on natural glaze variation","Class removed from the project and dataset"],
@@ -220,7 +220,7 @@ P("To show the value of the calibration step, the same trained model was evaluat
 TABLE("Table 6.3 Effect of threshold calibration (same model)",["Configuration","Overall F1-score"],[["Single global confidence threshold","0.798"],["Per-class thresholds (scratch 0.35, chip 0.60, crack 0.50)","0.822"]],[4.0,1.8],['l','c'])
 FIGURE("fig6_2_calibration.png","Fig. 6.2 Overall F1-score with and without per-class thresholds",3.4)
 H2("6.5 Discussion")
-P("The overall F1-score of 0.822 meets NFR1 (≥ 0.80), and the model was trained and run on a single consumer GPU, meeting NFR2. This is a notable result because the training images were almost entirely synthetic and the test photographs were real and unseen, which indicates that the realism rules of the generator (edge-constrained chips, colour transfer, distractors) successfully bridge the gap between synthetic and real images. Chip precision is high (85.7%) mainly because of the higher chip threshold and the size filter, which remove shadows and table edges. Scratch precision is very high (92.9%), but recall is lower (76.5%), which is expected for faint hairline scratches whose contrast is close to the glaze texture.")
+P("The overall F1-score of 0.822 meets NFR1 (≥ 0.80), and the model was trained and run on a single consumer GPU, meeting NFR2. This is a notable result because the training images were almost entirely synthetic and the test photographs were real and unseen, which indicates that the realism rules of the generator (edge-constrained chips, colour transfer, distractors) successfully bridge the gap between synthetic and real images. Chip precision is high (85.7%) mainly because of the higher chip threshold, which removes shadows and table edges. Scratch precision is very high (92.9%), but recall is lower (76.5%), which is expected for faint hairline scratches whose contrast is close to the glaze texture.")
 P("The crack class did not reach the target (F1 0.556). Cracks are rare, thin, and visually similar to scratches and to tile pattern lines, and the evaluation set contains only a few crack instances, so each miss or false alarm moves the score considerably. More real crack samples and more crack-specific hard negatives are the most promising improvement. The small benchmark size (16 photographs) is itself a limitation: the figures are indicative, and a larger independent test set would give narrower confidence bounds.")
 
 H2("6.6 Threats to Validity")
