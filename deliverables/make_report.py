@@ -177,7 +177,7 @@ P("Date: ______________          Place: ______________",align=WD_ALIGN_PARAGRAPH
 doc.add_paragraph("DECLARATION",style='Front Heading')
 P(f"I declare that this report, “{TITLE}”, is my own original work carried out during {SEM}. Wherever the work of others has been used, it has been properly cited. The results reported have been obtained by me and have not been fabricated or copied. This work has not been submitted elsewhere for any other degree or course.")
 P("Use of AI tools: I used Claude (an AI assistant developed by Anthropic) for debugging support and for drafting and formatting this report. All content, results and numbers were reviewed and verified by me against my project files, and I take full responsibility for it.")
-p=P("Similarity index: "); add_run(p,"[__ %]",hl=True); p.add_run(" using "); add_run(p,"[tool name]",hl=True); p.add_run(" (report attached in Appendix C).")
+P("Similarity index: 17% using Copyleaks (report attached in Appendix C).")
 P("",after=6)
 TABLE("",["S. No.","Name","App ID","Signature"],[["1",NAME,APPID,""]],[0.8,2.4,1.4,1.8])
 
