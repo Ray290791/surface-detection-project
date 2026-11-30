@@ -230,7 +230,7 @@
       <div class="step"><div class="k">2 · Slice</div><h4>1024² windows</h4><p>Sliding, 250 px overlap</p></div>
       <div class="step key"><div class="k">3 · Detect</div><h4>YOLOv8m</h4><p>Every window, at full resolution</p></div>
       <div class="step"><div class="k">4 · Merge</div><h4>Containment NMS</h4><p>Per class; drops seam duplicates</p></div>
-      <div class="step"><div class="k">5 · Filter</div><h4>Thresholds</h4><p>Per-class confidence; chip size</p></div>
+      <div class="step"><div class="k">5 · Calibrate</div><h4>Thresholds</h4><p>Per-class confidence thresholds</p></div>
       <div class="step"><div class="k">6 · Output</div><h4>Annotated</h4><p>Box, class and confidence</p></div>
     </div>
   </section>
