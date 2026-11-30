@@ -1,0 +1,488 @@
+<!doctype html>
+<!--
+  A2 exhibition poster: Automated Surface Defect Detection on Ceramic Tiles
+  ---------------------------------------------------------------------------
+  This file IS the poster. Edit the text below, then regenerate from the repo root:
+      node deliverables/make_poster.js
+  which writes deliverables/Poster_A2.pdf (exact A2, 420 x 594 mm, vector)
+  and deliverables/Poster_A2_preview.png, and warns if any text overflows.
+
+  Charts and diagrams are drawn by the script at the bottom of this file from
+  the numbers in DATA: change a number there and the bars, labels and the
+  tiling diagram all follow.
+
+  Results image slot ("Detections on real photos", 116 x 70 mm):
+  save an annotated detection image as deliverables/poster/result.png (or
+  result.jpg) and re-run; it is placed in the slot automatically (scaled to fit,
+  never cropped). At 300 dpi the slot is about 1370 x 827 px. Three portrait
+  1864 x 4096 phone photos fit side by side at full slot height.
+
+  Font: Inter (SIL Open Font License), bundled in poster/fonts/ as TrueType,
+  so nothing needs installing and the PDF embeds proper TrueType fonts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Surface Defect Detection Poster</title>
+<style>
+  @page { size: 420mm 594mm; margin: 0; }
+  /* Inter (SIL OFL 1.1, see fonts/OFL.txt), converted to TrueType and subset to Latin so the PDF embeds clean TrueType fonts */
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; }
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "Inter Poster"; src: url("fonts/Inter-ExtraBold.ttf") format("truetype"); font-weight: 800; font-style: normal; }
+  @font-face { font-family: "Inter Poster Display"; src: url("fonts/InterDisplay-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+  @font-face { font-family: "Inter Poster Display"; src: url("fonts/InterDisplay-ExtraBold.ttf") format("truetype"); font-weight: 800; font-style: normal; }
+  :root {
+    --ink: #13223F;        /* navy: titles, "overall" series, header */
+    --text: #26324A;       /* body copy */
+    --muted: #56627B;      /* captions, secondary labels */
+    --line: #D6DCE6;       /* rules and outlines */
+    --tint: #F1F3F7;       /* quiet panels */
+    --tile: #ECE8DF;       /* ceramic tile surface in diagrams */
+    --tile-edge: #B9B09F;
+    --gold: #E9C46A;       /* accent, used on navy only */
+    --scratch: #2F6FB3;    /* class colours (checked for colour-blind separation) */
+    --chip: #D08A16;
+    --crack: #C0442F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: "Inter Poster", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    font-size: 17pt; line-height: 1.34;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .display { font-family: "Inter Poster Display", "Inter Display", "Inter Poster", "Segoe UI", Arial, sans-serif; }
+  .page {
+    width: 420mm; height: 594mm; overflow: hidden;
+    padding: 14mm 16mm 11mm;
+    display: flex; flex-direction: column; gap: 6.3mm;
+  }
+  .page > * { flex: none; }
+
+  /* ---------- header ---------- */
+  header { background: var(--ink); color: #fff; border-radius: 5mm; padding: 8.5mm 12mm 9mm; }
+  .head-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10mm; }
+  .kicker { font-size: 12.5pt; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  h1 { font-size: 55pt; line-height: 1.03; font-weight: 800; letter-spacing: -.02em; margin: 4mm 0 0; }
+  .subtitle { font-size: 22pt; font-weight: 500; color: #C9D3E6; }
+  .subtitle b { color: #fff; font-weight: 600; }
+  .head-bottom { display: grid; grid-template-columns: 1fr auto; gap: 10mm; align-items: center; margin-top: 4mm; }
+  .subtitle { line-height: 1.38; }
+  .people { display: flex; gap: 7mm; align-items: baseline; font-size: 16pt; color: #fff; font-weight: 600; white-space: nowrap; }
+  .people .lbl { font-size: 10.5pt; letter-spacing: .1em; text-transform: uppercase; color: #93A0BA; font-weight: 600; margin-right: 1.8mm; }
+  .people .name { font-weight: 750; font-size: 18pt; }
+
+  .hero { background: #fff; color: var(--ink); border-radius: 3.5mm; padding: 5mm 7mm 5mm; display: flex; align-items: stretch; gap: 7mm; }
+  .hero .main .lbl, .hero .sub span { font-size: 12pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .hero .big { font-size: 64pt; line-height: .95; font-weight: 800; letter-spacing: -.03em; margin-top: 1mm; }
+  .hero .sub { border-left: .6mm solid var(--line); padding-left: 7mm; display: flex; flex-direction: column; justify-content: center; }
+  .hero .sub b { display: block; font-size: 30pt; line-height: 1; font-weight: 800; margin-bottom: 1.5mm; }
+  .hero .note { border-left: .6mm solid var(--line); padding-left: 7mm; width: 50mm; font-size: 13.5pt; line-height: 1.3; color: var(--text); display: flex; align-items: center; }
+
+  /* ---------- sections ---------- */
+  .row { display: grid; gap: 12mm; grid-template-columns: 1fr 1fr; }
+  section { display: flex; flex-direction: column; }
+  h2 {
+    display: flex; align-items: center; gap: 3.5mm;
+    font-size: 25pt; line-height: 1.1; font-weight: 750; color: var(--ink); letter-spacing: -.01em;
+    padding-bottom: 2.4mm; margin-bottom: 4mm; border-bottom: .7mm solid var(--ink);
+  }
+  h2 .n { flex: none; width: 10mm; height: 10mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 15pt; font-weight: 700; display: grid; place-items: center; letter-spacing: 0; }
+  h2 .aside { margin-left: auto; font-size: 13.5pt; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  ul.pts { list-style: none; display: flex; flex-direction: column; gap: 3mm; }
+  ul.pts li { position: relative; padding-left: 6.5mm; }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: .5em; width: 2.8mm; height: 2.8mm; border-radius: .6mm; background: var(--ink); }
+  strong { color: var(--ink); font-weight: 700; }
+  .k { font-size: 11.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .cite { font-size: .62em; vertical-align: .55em; color: var(--muted); font-weight: 600; margin-left: .3mm; }
+  svg { display: block; width: 100%; height: auto; }
+
+  /* 01 problem */
+  .problem { display: grid; grid-template-columns: 1fr 236mm; gap: 11mm; align-items: start; }
+  .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .cls { background: var(--tint); border-radius: 3mm; padding: 4mm 4.5mm 4mm; }
+  .cls h3 { font-size: 18.5pt; font-weight: 750; color: var(--ink); display: flex; align-items: center; gap: 2.2mm; margin: 2.5mm 0 .5mm; }
+  .cls h3 i { width: 3.8mm; height: 3.8mm; border-radius: 1mm; display: inline-block; }
+  .cls p { font-size: 14pt; line-height: 1.28; }
+
+  /* 02 pipeline */
+  .flow { display: grid; grid-template-columns: 1fr 1fr 1fr 1.16fr 1.06fr 0.95fr; gap: 7mm; }
+  .step { position: relative; border: .5mm solid var(--line); border-radius: 3mm; padding: 4mm 4.5mm 4mm; }
+  .step:not(:last-child)::after { content: ""; position: absolute; right: -6mm; top: 50%; margin-top: -2.5mm; border-left: 4.2mm solid var(--ink); border-top: 2.5mm solid transparent; border-bottom: 2.5mm solid transparent; }
+  .step h4 { font-size: 18pt; white-space: nowrap; line-height: 1.12; color: var(--ink); font-weight: 750; margin: 1.2mm 0 1.2mm; }
+  .step p { font-size: 14pt; line-height: 1.28; }
+  .step.key { background: var(--ink); border-color: var(--ink); }
+  .step.key .k { color: var(--gold); }
+  .step.key h4, .step.key p { color: #fff; }
+
+  /* 03 synthetic data */
+  .synth-flow { display: grid; grid-template-columns: 38mm 7mm 1fr 7mm 37mm; align-items: stretch; }
+  .stat { background: var(--tint); border-radius: 3mm; padding: 3.5mm 4mm; }
+  .stat + .stat { margin-top: 3mm; }
+  .stat b, .out b { display: block; font-size: 31pt; line-height: 1; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+  .stat span, .out span { font-size: 13.5pt; line-height: 1.22; display: block; margin-top: 1mm; }
+  .arrow { display: grid; place-items: center; }
+  .arrow::before { content: ""; border-left: 4.2mm solid var(--ink); border-top: 2.6mm solid transparent; border-bottom: 2.6mm solid transparent; }
+  .engine { border: .6mm solid var(--ink); border-radius: 3mm; padding: 3.5mm 4.5mm; }
+  .engine .k { margin-bottom: 1.8mm; }
+  .engine ol { list-style: none; display: flex; flex-direction: column; gap: 1.8mm; counter-reset: e; }
+  .engine li { font-size: 14pt; line-height: 1.25; padding-left: 6.5mm; position: relative; counter-increment: e; }
+  .engine li::before { content: counter(e); position: absolute; left: 0; top: .12em; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 9.5pt; font-weight: 700; display: grid; place-items: center; }
+  .out { background: var(--ink); border-radius: 3mm; padding: 4mm; display: flex; flex-direction: column; justify-content: center; }
+  .out b { color: #fff; }
+  .out span { color: #C9D3E6; margin-bottom: 3.5mm; }
+  .out span:last-child { margin-bottom: 0; }
+  .synth-detail { display: grid; grid-template-columns: 82mm 1fr; gap: 7mm; align-items: center; margin-top: 5mm; }
+
+  /* 04 tiled inference */
+  .tiling { display: grid; grid-template-columns: 66mm 1fr; gap: 7mm; align-items: start; }
+  .tiling ul.pts { font-size: 16pt; gap: 2.6mm; }
+  .thr { margin-top: 4.5mm; background: var(--tint); border-radius: 3mm; padding: 4mm 5mm 3.5mm; }
+  .thr .k { margin-bottom: 1.5mm; }
+
+  /* 05 results */
+  .results { display: grid; grid-template-columns: 1fr 82mm 116mm; gap: 9mm; align-items: start; }
+  .callouts { display: flex; flex-direction: column; gap: 4.5mm; }
+  .callout { border-left: 1.3mm solid var(--ink); background: var(--tint); border-radius: 0 3mm 3mm 0; padding: 3.5mm 4.5mm; font-size: 14.5pt; line-height: 1.28; }
+  .callout.warn { border-left-color: var(--crack); }
+  .callout .num { font-size: 27pt; font-weight: 800; color: var(--ink); line-height: 1.05; display: block; margin-bottom: 1.2mm; letter-spacing: -.01em; }
+  .callout .num em { font-style: normal; color: var(--muted); font-weight: 600; }
+  .slot {
+    position: relative; height: 70mm; border-radius: 3mm; overflow: hidden;
+    background: repeating-linear-gradient(135deg, #F5F6F9 0 2.5mm, #EDF0F5 2.5mm 5mm);
+    border: .6mm dashed #A3AEC2; display: grid; place-items: center; text-align: center;
+  }
+  .slot .ph { color: var(--muted); font-size: 13pt; line-height: 1.35; padding: 0 9mm; }
+  .slot .ph b { display: block; color: var(--ink); font-size: 17pt; margin-bottom: 1.5mm; }
+  .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .slot.filled { border: .5mm solid var(--line); }
+  .slot.filled .ph { display: none; }
+  .slotcap { margin-top: 2.5mm; font-size: 13pt; line-height: 1.3; color: var(--muted); }
+
+  /* 06 / 07 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+  dl.spec { display: grid; grid-template-columns: auto 1fr; column-gap: 5mm; font-size: 15.5pt; line-height: 1.25; }
+  dl.spec dt { color: var(--muted); font-weight: 600; padding: 1.5mm 0; border-bottom: .35mm solid var(--line); }
+  dl.spec dd { color: var(--ink); font-weight: 650; padding: 1.5mm 0; border-bottom: .35mm solid var(--line); }
+
+  footer {
+    margin-top: auto; border-top: .5mm solid var(--line); padding-top: 3mm;
+    display: grid; grid-template-columns: 1fr auto; gap: 10mm; align-items: start;
+    font-size: 11.5pt; line-height: 1.4; color: var(--muted);
+  }
+  footer ol { list-style: none; display: grid; grid-template-columns: auto auto; column-gap: 10mm; justify-content: start; }
+  footer b { color: var(--ink); font-weight: 700; }
+  footer .aff { text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===================== HEADER ===================== -->
+  <header>
+    <div class="head-top">
+      <div class="kicker">UGDX &nbsp;·&nbsp; Atlas Skilltech University, BKC &nbsp;·&nbsp; 2026–27</div>
+      <div class="people">
+        <div><span class="lbl">Student</span><span class="name">Ray Kapadia</span></div>
+        <div><span class="lbl">App ID</span>2512954</div>
+        <div><span class="lbl">Guide</span>Naresh Kaushik</div>
+      </div>
+    </div>
+    <h1 class="display">Automated Surface Defect Detection<br>on Ceramic Tiles</h1>
+    <div class="head-bottom">
+      <div class="subtitle"><b>YOLOv8</b><br>Synthetic data generation<br>Tiled 4K inference</div>
+      <div class="hero">
+        <div class="main"><div class="lbl">Overall F1</div><div class="big display">0.822</div></div>
+        <div class="sub"><b>84.8%</b><span>Precision</span></div>
+        <div class="sub"><b>79.8%</b><span>Recall</span></div>
+        <div class="note">On 16 real 4K tile photos the model never saw in training</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== 01 PROBLEM ===================== -->
+  <section>
+    <h2><span class="n">1</span>The problem</h2>
+    <div class="problem">
+      <ul class="pts">
+        <li>Manual tile inspection is <strong>slow, subjective</strong> and misses hairline flaws.</li>
+        <li><strong>Goal:</strong> find and localise three defect types in ordinary phone photos.</li>
+        <li><strong>Challenge:</strong> little labelled data; defects are tiny in a 4K frame.</li>
+      </ul>
+      <div class="classes">
+        <div class="cls"><svg id="g-scratch" viewBox="0 0 200 60"></svg><h3><i style="background:var(--scratch)"></i>Scratch</h3><p>Linear abrasions and grooves in the glaze</p></div>
+        <div class="cls"><svg id="g-chip" viewBox="0 0 200 60"></svg><h3><i style="background:var(--chip)"></i>Chip</h3><p>Material broken off an edge or corner</p></div>
+        <div class="cls"><svg id="g-crack" viewBox="0 0 200 60"></svg><h3><i style="background:var(--crack)"></i>Crack</h3><p>Fissures running across the tile</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 02 PIPELINE ===================== -->
+  <section>
+    <h2><span class="n">2</span>Inspection pipeline<span class="aside">one photo in, annotated defects out</span></h2>
+    <div class="flow">
+      <div class="step"><div class="k">1 · Capture</div><h4>Phone photo</h4><p>1864 × 4096 px, phone camera</p></div>
+      <div class="step"><div class="k">2 · Slice</div><h4>1024² windows</h4><p>Sliding, 250 px overlap</p></div>
+      <div class="step key"><div class="k">3 · Detect</div><h4>YOLOv8m</h4><p>Every window, at full resolution</p></div>
+      <div class="step"><div class="k">4 · Merge</div><h4>Containment NMS</h4><p>Per class; drops seam duplicates</p></div>
+      <div class="step"><div class="k">5 · Filter</div><h4>Thresholds</h4><p>Per-class confidence; chip size</p></div>
+      <div class="step"><div class="k">6 · Output</div><h4>Annotated</h4><p>Box, class and confidence</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 03 + 04 ===================== -->
+  <div class="row">
+    <section>
+      <h2><span class="n">3</span>Synthetic data engine</h2>
+      <div class="synth-flow">
+        <div>
+          <div class="stat"><b class="display">423</b><span>real defect crops</span></div>
+          <div class="stat"><b class="display">45</b><span>clean tile backgrounds</span></div>
+        </div>
+        <div class="arrow"></div>
+        <div class="engine">
+          <div class="k">Generator rules</div>
+          <ol>
+            <li>Chips only at <strong>corners</strong> or <strong>edges</strong></li>
+            <li><strong>Reinhard LAB</strong> colour match<span class="cite">[3]</span> to each tile</li>
+            <li>Unlabelled <strong>distractors</strong>: pinholes, dust, water rings, glare</li>
+            <li>Defect-free <strong>hard negatives</strong></li>
+          </ol>
+        </div>
+        <div class="arrow"></div>
+        <div class="out"><b class="display">1,800</b><span>training images</span><b class="display">200</b><span>validation images</span></div>
+      </div>
+      <div class="synth-detail">
+        <svg id="placement" viewBox="0 0 344 154"></svg>
+        <p style="font-size:15.5pt; line-height:1.32"><strong>Why synthetic?</strong> Real labels are slow and costly; a small library of real crops becomes a large, perfectly labelled set. Distractors and hard negatives teach what is <em>not</em> a defect.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">4</span>Tiled inference on 4K photos</h2>
+      <div class="tiling">
+        <svg id="tiles" viewBox="0 0 236 336"></svg>
+        <div>
+          <ul class="pts">
+            <li>A <strong>4× downscale</strong> to the 1024 px input can erase hairline defects.</li>
+            <li><strong>1024 px windows</strong> slide with <strong>250 px overlap</strong> (774 px stride)<span class="cite">[4]</span>.</li>
+            <li><strong>Containment NMS:</strong> a box ≥ 65% inside a same-class box is a duplicate.</li>
+          </ul>
+          <div class="thr">
+            <div class="k">Per-class confidence thresholds</div>
+            <div id="thr"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== 05 RESULTS ===================== -->
+  <section>
+    <h2><span class="n">5</span>Results on unseen real-world photos<span class="aside">16 held-out 4K photos · hand-labelled · never used in training</span></h2>
+    <div class="results">
+      <div id="chart"></div>
+      <div class="callouts">
+        <div class="callout"><span class="num display"><em>0.798 →</em> 0.822</span>Overall F1 from per-class threshold calibration, <strong>no retraining</strong>.</div>
+        <div class="callout warn"><span class="num display" style="color:var(--crack)">0.556</span><strong>Cracks are the weak class:</strong> precision and recall both 55.6%.</div>
+      </div>
+      <div>
+        <div class="slot" id="slot">
+          <img id="result-img" alt="" src="result.png" onerror="this.onerror=()=>this.remove(); this.src='result.jpg';">
+          <div class="ph"><b>Detections on real photos</b>Image slot, 116 × 70 mm<br>(≈ 1370 × 827 px at 300 dpi)<br>Save as <i>poster/result.png</i> and re-run</div>
+        </div>
+        <p class="slotcap">Full-pipeline output on held-out 4K photos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 06 + 07 ===================== -->
+  <div class="row">
+    <section>
+      <h2><span class="n">6</span>Training setup</h2>
+      <div class="two">
+        <dl class="spec">
+          <dt>Model</dt><dd>YOLOv8m<span class="cite">[1,2]</span> · 25.9 M</dd>
+          <dt>Input</dt><dd>1024 × 1024 px</dd>
+          <dt>Optimiser</dt><dd>AdamW</dd>
+          <dt>LR</dt><dd>8e-4 → 8e-6 cosine</dd>
+        </dl>
+        <dl class="spec">
+          <dt>Epochs</dt><dd>58 (early stop)</dd>
+          <dt>GPU</dt><dd>RTX 5080 · 15.89 GB</dd>
+          <dt>Time</dt><dd>≈ 1.5 hours</dd>
+          <dt>Data</dt><dd>1,800 / 200 synthetic</dd>
+        </dl>
+      </div>
+    </section>
+    <section>
+      <h2><span class="n">7</span>Conclusion &amp; next steps</h2>
+      <ul class="pts">
+        <li>Trained only on synthetic composites, the detector <strong>transfers to real 4K phone photos</strong> (F1 0.822).</li>
+        <li><strong>Next:</strong> more real crack samples, test-time augmentation, <span style="white-space:nowrap">live-camera</span> deployment.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <ol>
+      <li><b>[1]</b> Redmon et al., “You Only Look Once”, CVPR 2016</li>
+      <li><b>[3]</b> Reinhard et al., “Color Transfer between Images”, IEEE CG&amp;A 2001</li>
+      <li><b>[2]</b> Jocher et al., Ultralytics YOLOv8</li>
+      <li><b>[4]</b> Akyon et al., “Slicing Aided Hyper Inference” (SAHI), ICIP 2022</li>
+    </ol>
+    <div class="aff"><b>Ray Kapadia</b> · App ID 2512954<br>UGDX · Atlas Skilltech University, BKC</div>
+  </footer>
+</div>
+
+<script>
+/* ======================= DATA (edit numbers here) ======================= */
+const DATA = {
+  results: [ // precision %, recall %, F1 (0-1); measured on 16 held-out real 4K photos
+    { cls: "Scratch", P: 92.9, R: 76.5, F1: 0.839, color: "var(--scratch)" },
+    { cls: "Chip",    P: 85.7, R: 87.8, F1: 0.867, color: "var(--chip)", onBar: "var(--ink)" },
+    { cls: "Crack",   P: 55.6, R: 55.6, F1: 0.556, color: "var(--crack)" },
+    { cls: "Overall", P: 84.8, R: 79.8, F1: 0.822, color: "var(--ink)" },
+  ],
+  thresholds: [
+    { cls: "Scratch", t: 0.35, color: "var(--scratch)" },
+    { cls: "Crack",   t: 0.50, color: "var(--crack)" },
+    { cls: "Chip",    t: 0.60, color: "var(--chip)" },
+  ],
+  photo: { w: 1864, h: 4096 }, tile: 1024, overlap: 250,   // same values as infer.py / DEMO.bat
+  chipCorner: 0.65, chipEdge: 0.35,                         // generate_dataset_v2.py
+};
+/* ======================================================================== */
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const FONT = '"Inter Poster", Inter, "Segoe UI", Arial, sans-serif';
+const txt = (s, x, y, str, o = {}) => el("text", { x, y, "font-family": FONT, "font-size": 18, "font-weight": 600, fill: "var(--text)", ...o }, s, str);
+
+/* ---- 01: class glyphs (schematic drawings, not photographs) ---- */
+(function glyphs() {
+  const T = "var(--tile)", E = "var(--tile-edge)";
+  let s = document.getElementById("g-scratch");
+  el("rect", { x: 2, y: 2, width: 196, height: 56, rx: 4, fill: T, stroke: E, "stroke-width": 1.5 }, s);
+  el("path", { d: "M30 48 C 70 38, 110 26, 172 12", fill: "none", stroke: "var(--scratch)", "stroke-width": 3, "stroke-linecap": "round" }, s);
+  el("path", { d: "M52 54 C 88 45, 120 38, 150 30", fill: "none", stroke: "var(--scratch)", "stroke-width": 1.8, "stroke-linecap": "round" }, s);
+  s = document.getElementById("g-chip");
+  el("path", { d: "M2 6 Q2 2 6 2 L150 2 L156 11 L166 13 L173 22 L198 26 L198 54 Q198 58 194 58 L6 58 Q2 58 2 54 Z", fill: T, stroke: E, "stroke-width": 1.5 }, s);
+  el("path", { d: "M150 2 L198 2 L198 26", fill: "none", stroke: E, "stroke-width": 1.2, "stroke-dasharray": "3 3" }, s);
+  el("path", { d: "M150 2 L156 11 L166 13 L173 22 L198 26", fill: "none", stroke: "var(--chip)", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+  s = document.getElementById("g-crack");
+  el("rect", { x: 2, y: 2, width: 196, height: 56, rx: 4, fill: T, stroke: E, "stroke-width": 1.5 }, s);
+  el("path", { d: "M2 35 L24 32 L34 38 L54 33 L68 40 L88 30 L102 35 L122 25 L138 28 L160 20", fill: "none", stroke: "var(--crack)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+  el("path", { d: "M68 40 L76 48 L86 51", fill: "none", stroke: "var(--crack)", "stroke-width": 1.8, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+})();
+
+/* ---- 03: where chips are allowed on a tile ---- */
+(function placement() {
+  const s = document.getElementById("placement");
+  const x0 = 2, y0 = 2, L = 150, c = 40, e = 18;
+  el("rect", { x: x0, y: y0, width: L, height: L, rx: 3, fill: "var(--tile)", stroke: "var(--tile-edge)", "stroke-width": 1.5 }, s);
+  const edge = { fill: "var(--chip)", opacity: .28 };
+  el("rect", { x: x0 + c, y: y0, width: L - 2 * c, height: e, ...edge }, s);
+  el("rect", { x: x0 + c, y: y0 + L - e, width: L - 2 * c, height: e, ...edge }, s);
+  el("rect", { x: x0, y: y0 + c, width: e, height: L - 2 * c, ...edge }, s);
+  el("rect", { x: x0 + L - e, y: y0 + c, width: e, height: L - 2 * c, ...edge }, s);
+  for (const [cx, cy] of [[x0, y0], [x0 + L - c, y0], [x0, y0 + L - c], [x0 + L - c, y0 + L - c]])
+    el("rect", { x: cx, y: cy, width: c, height: c, fill: "var(--chip)" }, s);
+  txt(s, x0 + L / 2, y0 + L / 2 - 4, "no chips", { "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "var(--muted)" });
+  txt(s, x0 + L / 2, y0 + L / 2 + 18, "mid-tile", { "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "var(--muted)" });
+  const lx = x0 + L + 16;
+  txt(s, lx, 42, "Chip placement", { "font-size": 21, "font-weight": 700, fill: "var(--ink)" });
+  el("rect", { x: lx, y: 64, width: 20, height: 20, rx: 2, fill: "var(--chip)" }, s);
+  txt(s, lx + 28, 81, `corners ${Math.round(DATA.chipCorner * 100)}%`, { "font-size": 21 });
+  el("rect", { x: lx, y: 100, width: 20, height: 20, rx: 2, fill: "var(--chip)", opacity: .28 }, s);
+  txt(s, lx + 28, 117, `edges ${Math.round(DATA.chipEdge * 100)}%`, { "font-size": 21 });
+})();
+
+/* ---- 04: sliding-window diagram, to scale, same maths as infer.py ---- */
+(function tiles() {
+  const s = document.getElementById("tiles");
+  const { w, h } = DATA.photo, T = DATA.tile, step = T - DATA.overlap;
+  const H = 262, k = H / h, W = w * k, ox = 26, oy = 30;
+  const pos = (n) => [...new Set([...Array(Math.ceil(n / step)).keys()].map(i => Math.min(i * step, n - T)))];
+  const xs = pos(w), ys = pos(h);
+  txt(s, ox + W / 2, 14, `${w} px`, { "text-anchor": "middle", fill: "var(--muted)" });
+  el("path", { d: `M${ox} 22 v-4 h${W} v4`, fill: "none", stroke: "var(--muted)", "stroke-width": 1.2 }, s);
+  txt(s, ox - 13, oy + H / 2, `${h} px`, { "text-anchor": "middle", fill: "var(--muted)", transform: `rotate(-90 ${ox - 13} ${oy + H / 2})` });
+  el("path", { d: `M${ox - 4} ${oy} h-4 v${H} h4`, fill: "none", stroke: "var(--muted)", "stroke-width": 1.2 }, s);
+  el("rect", { x: ox, y: oy, width: W, height: H, fill: "var(--tile)", stroke: "var(--tile-edge)", "stroke-width": 1.5 }, s);
+  for (const y of ys) for (const x of xs)
+    el("rect", { x: ox + x * k, y: oy + y * k, width: T * k, height: T * k, fill: "none", stroke: "var(--ink)", "stroke-width": .8, opacity: .4 }, s);
+  // two vertically adjacent windows and their 250 px overlap band
+  const hx = xs[0], y1 = ys[1], y2 = ys[2], ov = y1 + T - y2;
+  el("rect", { x: ox + hx * k, y: oy + y2 * k, width: T * k, height: ov * k, fill: "var(--ink)", opacity: .3 }, s);
+  el("rect", { x: ox + hx * k, y: oy + y1 * k, width: T * k, height: T * k, fill: "none", stroke: "var(--ink)", "stroke-width": 2.4 }, s);
+  el("rect", { x: ox + hx * k, y: oy + y2 * k, width: T * k, height: T * k, fill: "none", stroke: "var(--ink)", "stroke-width": 2.4, "stroke-dasharray": "6 3" }, s);
+  txt(s, ox + hx * k + T * k / 2, oy + (y1 + 0.3 * T) * k, "1024²", { "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "var(--ink)" });
+  const my = oy + (y2 + ov / 2) * k;
+  el("path", { d: `M${ox + W + 4} ${oy + y2 * k} h5 v${ov * k} h-5`, fill: "none", stroke: "var(--ink)", "stroke-width": 1.4 }, s);
+  el("path", { d: `M${ox + W + 9} ${my} H${ox + W + 16}`, stroke: "var(--ink)", "stroke-width": 1.4 }, s);
+  txt(s, ox + W + 19, my - 2, `${DATA.overlap} px`, { "font-weight": 700, fill: "var(--ink)" });
+  txt(s, ox + W + 19, my + 17, "overlap", { "font-size": 16, fill: "var(--muted)" });
+  txt(s, 118, oy + H + 24, `${xs.length * ys.length} windows of ${T} px`, { "text-anchor": "middle", "font-size": 17, fill: "var(--muted)" });
+  txt(s, 118, oy + H + 44, "drawn to scale", { "text-anchor": "middle", "font-size": 17, fill: "var(--muted)" });
+})();
+
+/* ---- 04: threshold scales ---- */
+(function thresholds() {
+  const s = el("svg", { viewBox: "0 0 300 92" }, document.getElementById("thr"));
+  const x0 = 70, x1 = 296, sc = x => x0 + (x1 - x0) * x;
+  DATA.thresholds.forEach((d, i) => {
+    const y = 12 + i * 25;
+    txt(s, 0, y + 5, d.cls, { "font-size": 14.5, "font-weight": 700, fill: "var(--ink)" });
+    el("rect", { x: x0, y: y - 3.5, width: x1 - x0, height: 7, rx: 3.5, fill: "#DCE1EA" }, s);
+    el("rect", { x: sc(d.t), y: y - 3.5, width: x1 - sc(d.t), height: 7, rx: 3.5, fill: d.color }, s);
+    el("circle", { cx: sc(d.t), cy: y, r: 5.5, fill: "#fff", stroke: d.color, "stroke-width": 2.6 }, s);
+    txt(s, sc(d.t) - 10, y + 5, "≥ " + d.t.toFixed(2), { "text-anchor": "end", "font-size": 14.5, "font-weight": 700 });
+  });
+  txt(s, x0, 90, "0", { "font-size": 12.5, fill: "var(--muted)" });
+  txt(s, (x0 + x1) / 2, 90, "confidence  (coloured = kept)", { "text-anchor": "middle", "font-size": 12.5, fill: "var(--muted)" });
+  txt(s, x1, 90, "1", { "text-anchor": "end", "font-size": 12.5, fill: "var(--muted)" });
+})();
+
+/* ---- 05: per-class results, small multiples of horizontal bars ---- */
+(function chart() {
+  const VW = 470, rowH = 40, top = 30, labelW = 78, gap = 16, barH = 24;
+  const cols = [["Precision", d => d.P, v => v.toFixed(1) + "%"], ["Recall", d => d.R, v => v.toFixed(1) + "%"], ["F1", d => d.F1 * 100, v => (v / 100).toFixed(3)]];
+  const cw = (VW - labelW - gap * (cols.length - 1)) / cols.length;
+  const VH = top + DATA.results.length * rowH + 4;
+  const s = el("svg", { viewBox: `0 0 ${VW} ${VH}` }, document.getElementById("chart"));
+  cols.forEach(([name], j) => txt(s, labelW + j * (cw + gap), 14, name.toUpperCase(), { "font-size": 12.5, "font-weight": 700, "letter-spacing": 1.2, fill: "var(--muted)" }));
+  DATA.results.forEach((d, i) => {
+    const y = top + i * rowH + (d.cls === "Overall" ? 6 : 0), all = d.cls === "Overall";
+    if (all) el("path", { d: `M0 ${y - 9} H${VW}`, stroke: "var(--ink)", "stroke-width": 1.2 }, s);
+    txt(s, 0, y + barH / 2 + 6, d.cls, { "font-size": 16, "font-weight": all ? 800 : 700, fill: "var(--ink)" });
+    cols.forEach(([, get, fmt], j) => {
+      const cx = labelW + j * (cw + gap), v = get(d), bw = cw * v / 100;
+      el("rect", { x: cx, y, width: cw, height: barH, rx: 3, fill: "#E9EDF3" }, s);
+      el("rect", { x: cx, y, width: bw, height: barH, rx: 3, fill: d.color }, s);
+      txt(s, cx + bw - 5, y + barH / 2 + 5.2, fmt(v), { "text-anchor": "end", "font-size": 14.5, "font-weight": 700, fill: d.onBar || "#fff" });
+    });
+  });
+  s.setAttribute("viewBox", `0 0 ${VW} ${VH + 6}`);
+})();
+
+/* ---- results image slot: mark as filled once an image has loaded ---- */
+(function slot() {
+  const img = document.getElementById("result-img");
+  const mark = () => document.getElementById("slot").classList.add("filled");
+  if (img && img.complete && img.naturalWidth > 0) mark(); else if (img) img.addEventListener("load", mark);
+})();
+</script>
+</body>
+</html>
