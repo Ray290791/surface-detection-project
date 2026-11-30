@@ -1,0 +1,7 @@
+path: C:\Users\ATLAS\Downloads\Surface Detection Project\defect_detection_project\dataset
+train: images/train
+val: images/val
+names:
+  0: scratch
+  1: chip
+  2: crack

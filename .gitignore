@@ -1,0 +1,52 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+.env/
+
+# YOLOv8 / YOLO pretrained weights (large binary files, download separately)
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+
+# Training run outputs (can be large)
+defect_detection_project/runs/
+
+# Raw photos (large binary data)
+raw_photos/
+
+# Dataset images and labels (large, generated/regeneratable)
+defect_detection_project/dataset/
+
+# Real defect crops (generated)
+defect_detection_project/real_defects/crops/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Temp files
+*.tmp
+*.bak

@@ -1,0 +1,10 @@
+# YOLOv8 Surface Defect Dataset Configuration
+# Paths are relative to this file's location.
+path: ./dataset
+train: images/train
+val: images/val
+
+names:
+  0: scratch
+  1: chip
+  2: crack
