@@ -5,8 +5,8 @@ from matplotlib.patches import Rectangle, FancyBboxPatch, FancyArrowPatch
 
 # ---- EDIT THESE and re-run to regenerate ----
 TEAM = "Ray Kapadia  ·  App ID 2512954"
-GUIDE = "Under the guidance of [Guide Name, Designation]"
-DEPT = "[Department / School] · [University], [City] · 2026–27"
+GUIDE = "Under the guidance of Naresh Kaushik"
+DEPT = "UGDX  ·  Atlas Skilltech University, BKC  ·  2026–27"
 # ---------------------------------------------
 NAVY="#1B2A4A"; GOLD="#B8860B"; LIGHT="#EEF1F7"; BLUE="#3B5B92"; GREEN="#2E7D5B"; RED="#B5473A"
 W,H=16.54,23.39
