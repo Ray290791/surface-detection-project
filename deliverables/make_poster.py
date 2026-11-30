@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyBboxPatch, FancyArrowPatch
 
 # ---- EDIT THESE and re-run to regenerate ----
-TEAM = "[Student Name 1] · [Student Name 2] · [Student Name 3] · [Student Name 4]"
+TEAM = "Ray Kapadia  ·  App ID 2512954"
 GUIDE = "Under the guidance of [Guide Name, Designation]"
 DEPT = "[Department / School] · [University], [City] · 2026–27"
 # ---------------------------------------------
@@ -124,4 +124,4 @@ para(X2+0.35,yi+0.02,[
 ax.add_patch(Rectangle((0,23.0),W,0.39,fc=NAVY,ec="none"))
 T(W/2,23.19,"Refs: Redmon et al., YOLO, CVPR 2016 · Jocher et al., Ultralytics YOLOv8 · Reinhard et al., Color Transfer, IEEE CG&A 2001 · Akyon et al., SAHI, ICIP 2022",13,"white","normal","center",va="center")
 fig.savefig("/home/user/surface-detection-project/deliverables/Poster_A2.pdf")
-fig.savefig("/tmp/claude-0/-home-user-surface-detection-project/32a729e6-2e51-55b4-9f98-6fcb4f99debc/scratchpad/poster_preview.png",dpi=55)
+fig.savefig("/tmp/poster_preview.png",dpi=55)
